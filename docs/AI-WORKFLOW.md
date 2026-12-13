@@ -1,0 +1,5 @@
+# Operación coordinada por ChatGPT
+ChatGPT coordina cuando Lautaro solicita tareas. Claude Code y FreeLLMAPI son revisores consultados mediante comandos locales, no procesos autónomos permanentes. FreeLLMAPI enruta a modelos externos; Claude Code puede utilizar el gateway sin que el modelo sea Claude oficial.
+Herramientas: C:\Users\Lauta\Tools\portfolio-ai. Register-Gateway.ps1 recibe la clave unificada directamente del propietario y la cifra con DPAPI del usuario Windows. No leer, imprimir ni compartir la clave. Solo habilitar proveedores con cuota gratuita confirmada; no activar facturación.
+Invoke-PortfolioReview.ps1 -Agent Test verifica catálogo; -Agent Claude solicita una revisión en modo plan sin herramientas, con brief sanitizado; -Agent FreeModel solicita una revisión independiente mediante la API local. El coordinador compara respuestas, verifica, implementa en rama y ejecuta build. No aplicar respuestas automáticamente.
+No enviar CV original, secretos, archivos corporativos ni datos de terceros. No activar túneles ni acceso LAN. No instalar plugins sin identificación y revisión.
