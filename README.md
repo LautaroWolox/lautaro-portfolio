@@ -1,0 +1,4 @@
+# Lautaro Buson — Portfolio
+Vue 3 + Vite + TypeScript. npm install; npm run dev; npm run build.
+Netlify: publish dist with netlify.toml; use Git deployment for functions.
+Analytics: create dedicated free Supabase project, run database/schema.sql, set SUPABASE_URL and SUPABASE_SECRET_KEY in Netlify functions environment. Never expose secret in frontend. No analytics during Vite local dev. Consent is opt-in; event table stores type and timestamp only. Before public deployment verify PDF contact details, test endpoint, add rate limiting and retention policy. SQL editor can report events; private dashboard not implemented yet.
