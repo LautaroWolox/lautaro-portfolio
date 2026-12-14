@@ -13,3 +13,6 @@ Subdominios github.io y netlify.app gratis, disponibilidad por confirmar. Regist
 https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
 https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/
 https://nic.ar/es/dominios/dominios_y_aranceles
+
+## CV canonical link
+The local PDF has no obsolete GitHub Pages link. Netlify builds replace its pending website line with the canonical HTTPS URL from the Netlify URL variable, in dist/cv.pdf. The source remains unchanged by deployment. Rebuild when changing the primary domain. Do not distribute the local PDF as a final public CV before deployment.

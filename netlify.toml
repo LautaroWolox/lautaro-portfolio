@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "python -m pip install -r requirements-cv.txt && npm run build && python scripts/update_cv_link.py --netlify dist/cv.pdf"
   publish = "dist"
 [functions]
   directory = "netlify/functions"
