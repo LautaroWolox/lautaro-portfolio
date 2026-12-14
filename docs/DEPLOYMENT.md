@@ -1,9 +1,15 @@
-# Hosting, dominio y correo
-GitHub privado para código; Netlify Free para Vue + Functions; Supabase dedicado ya creado. GitHub Pages es alternativa estática, no ejecuta Netlify Functions. Netlify Free tiene un límite mensual de 300 créditos; mantener recarga y pagos desactivados. No desplegar hasta revisión de contenido, seguridad, datos del CV y autorización del propietario.
-Dominio inicial: subdominio gratuito netlify.app (nombre sujeto a disponibilidad). Opciones a verificar: laubuson.com, laubuson.ar, laubuson.com.ar. Registro y renovación independiente del hosting: no asumir gratis. No comprar ni configurar DNS aún.
-Correo: Cloudflare Email Routing recibe alias y reenvía al buzón existente; no es buzón SMTP completo. Zoho Mail free permite un dominio y hasta cinco usuarios en centros de datos seleccionados; confirmar elegibilidad. Configurar MX, SPF, DKIM y DMARC según proveedor, verificar envío y recepción.
-Producción: conectar repo privado a Netlify, build npm run build, publish dist; configurar SUPABASE_URL y SUPABASE_SECRET_KEY solo en Functions, jamás VITE_ ni Git. Revisar límites, abuso, retención y consentimiento. Prueba de endpoint y dashboard antes de activar analítica.
-https://www.netlify.com/pricing/
+# Hosting y publicación
+## Opción principal: Netlify Free + GitHub privado + Supabase
+Build npm run build; publish dist; functions netlify/functions. Plan Free de créditos: 300/mes con límite duro. Mantener servicios pagos desactivados. Revisar uso, cuenta y límites antes de publicar.
+## Alternativa: GitHub Pages
+Build npm run build -- --base=./. El workflow manual está preparado, no habilitado. GitHub Free requiere repo público para Pages; NO convertir el repositorio privado actual a público. Crear un repo público separado de artefactos aprobados si elegimos Pages. Pages no ejecuta funciones server-side: requiere API aparte (Netlify Functions o adaptación a Supabase Edge) y CORS de origen exacto. Configurar VITE_FUNCTIONS_BASE con URL de Functions y PORTFOLIO_ALLOWED_ORIGINS del lado servidor. Sin esa API los formularios no funcionan. GitHub puede conservar IPs en logs de seguridad, aunque nuestra tabla no lo hace.
+## Variables
+SUPABASE_URL=https://rxmsonutdvuotaolcjll.supabase.co
+SUPABASE_SECRET_KEY=solo en servidor; nunca VITE_ ni Git.
+PORTFOLIO_ALLOWED_ORIGINS=https://dominio-aprobado.example (si frontend y API son distintos).
+## Dominio y correo
+Subdominios github.io y netlify.app gratis, disponibilidad por confirmar. Registrar .com, .ar, .com.ar y correo profesional por separado. No asumir registro gratis. Cloudflare Email Routing recibe/reenvía; Zoho Mail free sujeto a región y elegibilidad. Revisar MX, SPF, DKIM, DMARC, envío y recepción.
+## Referencias
+https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
+https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/
 https://nic.ar/es/dominios/dominios_y_aranceles
-https://developers.cloudflare.com/dns/manage-dns-records/how-to/email-records/
-https://www.zoho.com/mail/zohomail-pricing.html

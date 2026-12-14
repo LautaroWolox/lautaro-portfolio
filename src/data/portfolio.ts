@@ -9,15 +9,15 @@ export const tech = [
  ['Angular','NG','frontend','6','AngularJS · Angular'],
  ['React / React Native','RE','frontend','4','Web · Mobile'],
  ['Vue.js','VUE','frontend','3','Vue 3 · Pinia · PrimeVue'],
- ['Node.js','JS','backend','3','Node · REST'],
- ['.NET Core','.NET','backend','2','API'],
- ['MongoDB / MySQL','DB','data','5','NoSQL · SQL'],
- ['OpenShift / AWS / Azure','CLD','platform','5','OCP4 · Cloud'],
- ['GitLab CI / Jenkins','CI','platform','5','CI/CD · Pipelines'],
- ['Dynatrace / Grafana / Kibana','OBS','platform','3','Observability'],
- ['OAuth2 / JWT / LDAP / CyberArk','SEC','security','5','Identity · Federation'],
- ['RabbitMQ / Kafka','MQ','backend','4','Messaging · Events'],
- ['SonarQube','SQ','platform','5','Code quality']
+ ['Node.js','JS','backend','','Node · REST'],
+ ['.NET Core','.NET','backend','','API'],
+ ['MongoDB / MySQL','DB','data','','NoSQL · SQL'],
+ ['OpenShift / AWS / Azure','CLD','platform','','OCP4 · Cloud'],
+ ['GitLab CI / Jenkins','CI','platform','','CI/CD · Pipelines'],
+ ['Dynatrace / Grafana / Kibana','OBS','platform','','Observability'],
+ ['OAuth2 / JWT / LDAP / CyberArk','SEC','security','','Identity · Federation'],
+ ['RabbitMQ / Kafka','MQ','backend','','Messaging · Events'],
+ ['SonarQube','SQ','platform','','Code quality']
 ]
 export const cases=[
  {sector:'TELECOM / ARCHITECTURE',title:['De legacy a microservicios','From legacy to microservices'],desc:['Migración progresiva de cinco módulos de Field Manager a Java 21 y Spring Boot 3, integrados con la plataforma existente.','Progressive migration of five Field Manager modules to Java 21 and Spring Boot 3, integrated with the existing platform.'],impact:['5 módulos migrados','5 modules migrated'],from:'LEGACY',nodes:['M1','M2','M3','M4','M5'],tags:['Java 21','Spring Boot','OCP4']},

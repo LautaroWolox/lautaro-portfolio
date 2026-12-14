@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
+const AdminDashboard=defineAsyncComponent(()=>import('./components/AdminDashboard.vue'))
+import RecruiterContact from './components/RecruiterContact.vue'
+import {apiBase} from './services/api'
 import { usePreferences } from './stores/preferences'
 import { categories, tech, cases } from './data/portfolio'
 const prefs=usePreferences()
+const admin=ref(location.hash==='#admin')
+const cvUrl=import.meta.env.BASE_URL+'cv.pdf'
+function syncRoute(){admin.value=location.hash==='#admin';if(admin.value)window.scrollTo(0,0);else recordPage()}
+onMounted(()=>window.addEventListener('hashchange',syncRoute))
+onUnmounted(()=>window.removeEventListener('hashchange',syncRoute))
 const es=()=>prefs.lang==='es'
 const t=(value:string[])=>value[es()?0:1]
 const filter=ref('all'), menu=ref(false)
@@ -17,12 +25,13 @@ const jobs=[
 {company:'Freelance',code:'FL',date:['Jul 2014 — May 2024','Jul 2014 — May 2024'],role:'Full Stack Software Engineer',stack:['Java','Vue.js','React Native','SQL Server'],desc:['Soluciones web y móviles a medida, en paralelo a mi trayectoria profesional.','Custom web and mobile solutions alongside my professional career.'],detail:['Foco en rendimiento, seguridad y calidad técnica.','Focused on performance, security and engineering quality.']}
 ]
 const consent=ref(false), acknowledged=ref(false), recorded=ref(false)
-function track(event:string){if(!consent.value||import.meta.env.DEV)return;void fetch('/.netlify/functions/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event}),keepalive:true}).catch(()=>{})}
-function recordPage(){if(consent.value&&!recorded.value){recorded.value=true;track('page_view')}}
+function track(event:string){if(admin.value||!consent.value||import.meta.env.DEV)return;void fetch(apiBase+'/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event}),keepalive:true}).catch(()=>{})}
+function recordPage(){if(!admin.value&&consent.value&&!recorded.value){recorded.value=true;track('page_view')}}
 function choose(value:boolean){consent.value=value;acknowledged.value=true;localStorage.setItem('analytics-consent',String(value));recordPage()}
 onMounted(()=>{const s=localStorage.getItem('analytics-consent');if(s!==null){acknowledged.value=true;consent.value=s==='true';recordPage()}})
 </script>
 <template>
+<AdminDashboard v-if="admin" /><template v-else>
 <a class="skip" href="#main">{{es()?'Ir al contenido':'Skip to content'}}</a>
 <header class="header"><div class="shell nav">
 <a class="brand" href="#main" aria-label="Lautaro Buson"><span class="monogram">LB<b>.</b></span><span>LAUTARO<span class="brand-sub">BUSON / ENGINEER</span></span></a>
@@ -36,7 +45,7 @@ onMounted(()=>{const s=localStorage.getItem('analytics-consent');if(s!==null){ac
 <h1>{{es()?'Diseño software':'I design software'}}<br>{{es()?'que':'that'}} <em>{{es()?'evoluciona.':'evolves.'}}</em></h1>
 <p class="role-line">TECH LEAD <span>/</span> FULL STACK ENGINEER</p>
 <p class="intro">{{es()?'Combino arquitectura, liderazgo técnico y desarrollo hands-on para modernizar sistemas complejos. Trabajo desde las decisiones de diseño hasta el código y el despliegue.':'I combine architecture, technical leadership and hands-on development to modernize complex systems. From design decisions to code and deployment.'}}</p>
-<div class="actions"><a class="primary" href="/cv.pdf" target="_blank" rel="noopener" @click="track('cv_view')">{{es()?'Ver mi CV':'View my CV'}} ↗</a><a class="secondary" href="https://www.linkedin.com/in/laubuson/" target="_blank" rel="noopener" @click="track('linkedin_click')"><b class="in">in</b> LinkedIn ↗</a><a class="text-link" href="/cv.pdf" download="Lautaro_Buson_CV.pdf" @click="track('cv_download')">{{es()?'Descargar PDF':'Download PDF'}} ↓</a></div>
+<div class="actions"><a class="primary" :href="cvUrl" target="_blank" rel="noopener" @click="track('cv_view')">{{es()?'Ver mi CV':'View my CV'}} ↗</a><a class="secondary" href="https://www.linkedin.com/in/laubuson/" target="_blank" rel="noopener" @click="track('linkedin_click')"><b class="in">in</b> LinkedIn ↗</a><a class="text-link" :href="cvUrl" download="Lautaro_Buson_CV.pdf" @click="track('cv_download')">{{es()?'Descargar PDF':'Download PDF'}} ↓</a></div>
 </div>
 <aside class="hero-card" :aria-label="es()?'Perfil técnico':'Technical profile'">
 <div class="board-head"><span class="board-dots">● ● ●</span><span>ENGINEERING / PROFILE</span><span>01</span></div>
@@ -48,7 +57,7 @@ onMounted(()=>{const s=localStorage.getItem('analytics-consent');if(s!==null){ac
 <section class="section" id="stack">
 <div class="section-head"><div><p class="eyebrow"><b>01</b> / {{es()?'CAPACIDADES':'CAPABILITIES'}}</p><h2>{{es()?'Mi stack, en profundidad.':'My stack, in depth.'}}</h2></div><p>{{es()?'Años de experiencia declarados en mi CV. Explorá las tecnologías por especialidad.':'Years of experience stated in my CV. Explore technologies by specialty.'}}</p></div>
 <div class="filters" role="group" :aria-label="es()?'Filtrar tecnologías':'Filter technologies'"><button v-for="cat in categories" :key="cat[0]" :aria-pressed="filter===cat[0]" :class="{active:filter===cat[0]}" @click="filter=cat[0]">{{cat[es()?1:2]}}</button></div>
-<div class="tech-grid"><article v-for="item in shownTech" :key="item[0]" class="tech-card"><div class="tech-top"><span class="tech-icon" :data-group="item[2]">{{item[1]}}</span><span class="tech-years"><strong>{{item[3]}}</strong> {{es()?'años':'yrs'}}</span></div><h3>{{item[0]}}</h3><p>{{item[4]}}</p><div class="tech-category">{{categories.find(c=>c[0]===item[2])?.[es()?1:2]}}</div></article></div>
+<div class="tech-grid"><article v-for="item in shownTech" :key="item[0]" class="tech-card"><div class="tech-top"><span class="tech-icon" :data-group="item[2]">{{item[1]}}</span><span v-if="item[3]" class="tech-years"><strong>{{item[3]}}</strong> {{es()?'años':'yrs'}}</span></div><h3>{{item[0]}}</h3><p>{{item[4]}}</p><div class="tech-category">{{categories.find(c=>c[0]===item[2])?.[es()?1:2]}}</div></article></div>
 <div class="stack-note"><strong>{{es()?'También trabajo con':'Also working with'}}</strong><span>PHP · Docker · Kubernetes · REST · JBoss · Maven · JUnit · Mockito · Terraform · PrimeVue · Linux · Nginx</span></div>
 </section>
 <section class="section" id="projects"><div class="section-head"><div><p class="eyebrow"><b>02</b> / {{es()?'TRABAJO SELECCIONADO':'SELECTED WORK'}}</p><h2>{{es()?'De la idea a producción.':'From idea to production.'}}</h2></div><p>{{es()?'Tres experiencias que reflejan decisiones técnicas y ejecución real.':'Three experiences reflecting technical decisions and real execution.'}}</p></div>
@@ -58,7 +67,8 @@ onMounted(()=>{const s=localStorage.getItem('analytics-consent');if(s!==null){ac
 <div class="timeline"><article v-for="(job,index) in jobs" :key="job.company" class="job"><div class="job-date">{{t(job.date)}}</div><div class="job-mark" :class="{current:index===0}">{{job.code}}</div><div class="job-body"><div class="job-heading"><div><h3>{{job.company}}</h3><p class="job-role">{{job.role}}</p></div><span v-if="index===0" class="current-label"><i class="dot"></i>{{es()?'Actual':'Current'}}</span></div><p>{{t(job.desc)}}</p><div class="tags"><span v-for="tag in job.stack" :key="tag">{{tag}}</span></div><details><summary>{{es()?'Ver responsabilidades':'View responsibilities'}}</summary><p>{{t(job.detail)}}</p></details></div></article></div>
 </section>
 <section class="section"><div class="section-head"><div><p class="eyebrow"><b>04</b> / {{es()?'APRENDIZAJE':'LEARNING'}}</p><h2>{{es()?'Formación e idiomas.':'Education & languages.'}}</h2></div></div><div class="education-grid"><article><span>01 / UCA</span><h3>Universidad Católica Argentina</h3><p>{{es()?'Licenciatura en Sistemas':'Systems degree studies'}}</p></article><article><span>02 / SECURITY</span><h3>Universidad Siglo 21 · Educación IT</h3><p>{{es()?'Seguridad informática, JavaScript y SQL Server.':'Information security, JavaScript and SQL Server.'}}</p></article><article><span>03 / LANGUAGES</span><h3>{{es()?'Español / Inglés':'Spanish / English'}}</h3><p>{{es()?'Español nativo · Inglés intermedio, lectura técnica fluida.':'Native Spanish · Intermediate English, fluent technical reading.'}}</p></article></div></section>
-<section class="contact" id="contact"><div><p class="eyebrow"><b>05</b> / {{es()?'HABLEMOS':'LET’S TALK'}}</p><h2>{{es()?'Construyamos algo':'Let’s build something'}}<br><em>{{es()?'que importe.':'that matters.'}}</em></h2><p>{{es()?'Me interesa conversar sobre desafíos de ingeniería, liderazgo y evolución de productos.':'I’m interested in conversations about engineering challenges, leadership and product evolution.'}}</p></div><div class="contact-actions"><a class="primary" href="mailto:busonlautaro@gmail.com" @click="track('contact_click')">{{es()?'Contactarme':'Contact me'}} ↗</a><a class="secondary" href="/cv.pdf" download="Lautaro_Buson_CV.pdf" @click="track('cv_download')">{{es()?'Descargar CV (PDF)':'Download CV (PDF)'}} ↓</a><a class="text-link" href="https://www.linkedin.com/in/laubuson/" target="_blank" rel="noopener" @click="track('linkedin_click')">LinkedIn ↗</a></div></section>
-</main><footer class="shell footer"><span>© {{new Date().getFullYear()}} Lautaro Buson · Argentina</span><button class="text-link" @click="acknowledged=false">{{es()?'Preferencias de privacidad':'Privacy preferences'}}</button><a href="#main">{{es()?'Volver arriba':'Back to top'}} ↑</a></footer>
+<section class="contact" id="contact"><div><p class="eyebrow"><b>05</b> / {{es()?'HABLEMOS':'LET’S TALK'}}</p><h2>{{es()?'Construyamos algo':'Let’s build something'}}<br><em>{{es()?'que importe.':'that matters.'}}</em></h2><p>{{es()?'Me interesa conversar sobre desafíos de ingeniería, liderazgo y evolución de productos.':'I’m interested in conversations about engineering challenges, leadership and product evolution.'}}</p></div><div class="contact-actions"><a class="primary" href="mailto:busonlautaro@gmail.com" @click="track('contact_click')">{{es()?'Contactarme':'Contact me'}} ↗</a><a class="secondary" :href="cvUrl" download="Lautaro_Buson_CV.pdf" @click="track('cv_download')">{{es()?'Descargar CV (PDF)':'Download CV (PDF)'}} ↓</a><a class="text-link" href="https://www.linkedin.com/in/laubuson/" target="_blank" rel="noopener" @click="track('linkedin_click')">LinkedIn ↗</a></div></section>
+<RecruiterContact /></main><footer class="shell footer"><span>© {{new Date().getFullYear()}} Lautaro Buson · Argentina</span><button class="text-link" @click="acknowledged=false">{{es()?'Preferencias de privacidad':'Privacy preferences'}}</button><a class="admin-link" href="#admin">Admin</a><a href="#main">{{es()?'Volver arriba':'Back to top'}} ↑</a></footer>
 <aside v-if="!acknowledged" class="consent" :aria-label="es()?'Preferencias de estadísticas':'Analytics preferences'"><h3>{{es()?'Tu privacidad':'Your privacy'}}</h3><p>{{es()?'¿Permitís estadísticas anónimas de visitas y clics? No identificamos visitantes ni almacenamos IP en nuestra base.':'Allow anonymous visit and click statistics? We do not identify visitors or store IP addresses in our database.'}}</p><div><button class="secondary" @click="choose(false)">{{es()?'Rechazar':'Decline'}}</button><button class="primary" @click="choose(true)">{{es()?'Aceptar':'Accept'}}</button></div></aside>
+</template>
 </template>
